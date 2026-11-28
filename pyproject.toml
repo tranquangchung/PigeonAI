@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pigeonai"
+version = "0.1.0"
+description = "Send tasks from Slack to Claude Code agent teams running in tmux, and get results back."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "PigeonAI contributors" }]
+keywords = ["slack", "claude-code", "tmux", "agents"]
+dependencies = [
+    "slack_bolt>=1.18",
+    "python-dotenv>=1.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+pigeonai = "pigeonai.cli:main"

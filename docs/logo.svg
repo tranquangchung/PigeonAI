@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="PigeonAI logo">
+  <circle cx="64" cy="64" r="62" fill="#E8F0FE"/>
+  <!-- back wing -->
+  <path d="M56 64 C50 44 40 28 22 20 C30 36 34 52 44 68 Z" fill="#6E7F99"/>
+  <!-- tail -->
+  <path d="M42 74 L14 66 L12 78 L16 90 L44 82 Z" fill="#5B6B82"/>
+  <!-- body -->
+  <ellipse cx="64" cy="74" rx="28" ry="14" transform="rotate(-15 64 74)" fill="#8A9BB4"/>
+  <!-- neck -->
+  <path d="M74 80 C78 68 84 58 90 50 L102 58 C96 66 92 76 86 84 Z" fill="#8A9BB4"/>
+  <!-- head -->
+  <circle cx="95" cy="54" r="11" fill="#7487A3"/>
+  <path d="M104 51 L116 55 L104 59 Z" fill="#E59A3A"/>
+  <circle cx="98" cy="51" r="3.4" fill="#F28C28"/>
+  <circle cx="98" cy="51" r="1.7" fill="#1F2937"/>
+  <!-- neck bands -->
+  <path d="M86 62 C90 61 94 62 98 64" stroke="#3FA37A" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M82 70 C86 69 90 70 94 72" stroke="#8E5BB5" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- front wing -->
+  <path d="M54 74 C56 50 54 30 44 12 C62 20 74 40 74 70 Z" fill="#B7C3D6"/>
+  <path d="M57 52 C60 45 64 41 68 39 M58 62 C62 55 67 51 72 50" stroke="#3D4A5C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- feet holding the message -->
+  <path d="M60 86 L58 94 M66 85 L66 94" stroke="#D9667A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="52" y="93" width="20" height="13" rx="2" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <path d="M52 94 L62 101 L72 94" stroke="#3B82F6" stroke-width="2" fill="none"/>
+</svg>
