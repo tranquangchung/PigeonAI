@@ -15,6 +15,30 @@ def check(home: Path) -> None:
     print(f"ok: connected as {result['user']} in {result['team']}")
 
 
+def watch(home: Path, names: list, interval) -> None:
+    from .config import load_config
+
+    config = load_config(home)
+    unknown = [t for t in names if t not in config.teams]
+    if unknown:
+        raise SystemExit(f"Unknown team(s): {', '.join(unknown)}. Known: {', '.join(sorted(config.teams))}")
+    panes = {t: config.teams[t] for t in names}
+    relayed = [t for t in names if t in config.relay_teams]
+    if not relayed:
+        from . import inbox
+        return inbox.watch(home, panes, interval or 2.0)
+    if len(relayed) != len(names):
+        raise SystemExit("Teams on one server must all use [relay] or all use the shared directory.")
+    from slack_sdk import WebClient
+    from slack_sdk.http_retry.builtin_handlers import RateLimitErrorRetryHandler
+    from . import relay
+
+    load_env(home)
+    client = WebClient(token=require("SLACK_BOT_TOKEN"), timeout=15)
+    client.retry_handlers.append(RateLimitErrorRetryHandler(max_retry_count=3))
+    relay.watch(client, config.relay_channel, panes, interval or 3.0)
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="pigeonai", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
@@ -24,9 +48,9 @@ def main(argv=None) -> None:
     sub.add_parser("init", help="create .env, pigeonai.toml and inbox/")
     sub.add_parser("check", help="test the Slack bot token")
     sub.add_parser("bot", help="run the Slack bot (one instance only)")
-    watch = sub.add_parser("watch", help="deliver messages to the teams running on this server")
-    watch.add_argument("teams", nargs="+", metavar="TEAM", help="teams whose tmux pane is on this server")
-    watch.add_argument("--interval", type=float, default=2.0)
+    watch_cmd = sub.add_parser("watch", help="deliver messages to the teams running on this server")
+    watch_cmd.add_argument("teams", nargs="+", metavar="TEAM", help="teams whose tmux pane is on this server")
+    watch_cmd.add_argument("--interval", type=float, help="seconds between checks (default: 2, relay: 3)")
     sub.add_parser("notify", help="Stop hook entry point (reads hook JSON on stdin)")
     hook = sub.add_parser("hook", help="install the Stop hook in a team directory")
     hook.add_argument("team_dir", type=Path)
@@ -47,13 +71,7 @@ def main(argv=None) -> None:
         from .bot import run
         run(home)
     elif args.command == "watch":
-        from .config import load_teams
-        from .inbox import watch
-        teams = load_teams(home)
-        unknown = [t for t in args.teams if t.lower() not in teams]
-        if unknown:
-            raise SystemExit(f"Unknown team(s): {', '.join(unknown)}. Known: {', '.join(sorted(teams))}")
-        watch(home, {t.lower(): teams[t.lower()] for t in args.teams}, args.interval)
+        watch(home, [t.lower() for t in args.teams], args.interval)
     elif args.command == "notify":
         from .notify import run
         run(home)

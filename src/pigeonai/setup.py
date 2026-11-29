@@ -18,6 +18,12 @@ CONFIG_TEMPLATE = """# One line per team: name = "tmux session:window.pane"
 [teams]
 backend = "agents:0.0"
 research = "research:0.0"
+
+# Optional: teams on servers that cannot see this directory get messages
+# through a private Slack channel instead. Copy .env and this file there.
+# [relay]
+# channel = "C0123456789"
+# teams = ["research"]
 """
 
 

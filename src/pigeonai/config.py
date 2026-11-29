@@ -1,6 +1,7 @@
 """Settings live in a PigeonAI home directory: `.env` (secrets) + `pigeonai.toml` (teams)."""
 
 import os
+from dataclasses import dataclass, field
 from pathlib import Path
 
 try:
@@ -29,12 +30,25 @@ def require(name: str) -> str:
     return value
 
 
-def load_teams(home: Path) -> dict:
-    """Return {team: tmux pane} from the [teams] table."""
+@dataclass
+class Config:
+    teams: dict                                   # team -> tmux pane
+    relay_channel: str = ""                       # Slack channel for relay teams
+    relay_teams: set = field(default_factory=set)  # teams reached via Slack, not inbox/
+
+
+def load_config(home: Path) -> Config:
     path = home / CONFIG_FILE
     if not path.exists():
         raise SystemExit(f"{path} not found. Run `pigeonai init` first.")
-    teams = tomllib.loads(path.read_text(encoding="utf-8")).get("teams", {})
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    teams = {name.lower(): pane for name, pane in data.get("teams", {}).items()}
     if not teams:
         raise SystemExit(f"No teams in {path}. Add them under [teams].")
-    return {name.lower(): pane for name, pane in teams.items()}
+    relay = data.get("relay", {})
+    config = Config(teams, relay.get("channel", ""), {t.lower() for t in relay.get("teams", [])})
+    if config.relay_teams - teams.keys():
+        raise SystemExit(f"[relay] teams must also be listed under [teams] in {path}.")
+    if config.relay_teams and not config.relay_channel:
+        raise SystemExit(f"[relay] needs a channel ID in {path}.")
+    return config

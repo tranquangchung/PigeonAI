@@ -1,7 +1,9 @@
 import json
 
-from pigeonai import bot, inbox, notify, setup
-TEAMS = {"backend": "s:0.0", "research": "r:0.0"}
+from pigeonai.config import Config
+
+from pigeonai import bot, inbox, notify, relay, setup
+TEAMS = Config({"backend": "s:0.0", "research": "r:0.0"})
 
 
 def test_dispatch_writes_inbox(tmp_path):
@@ -42,3 +44,27 @@ def test_deliver_sends_and_removes(tmp_path, monkeypatch):
     path = inbox.post(tmp_path, "research", "hi")
     inbox.deliver(path.parent, "m:0.0")
     assert sent == [("m:0.0", "hi")] and not path.exists()
+
+
+class FakeSlack:
+    def __init__(self):
+        self.posts, self.deleted = [], []
+
+    def chat_postMessage(self, channel, text):
+        self.posts.append({"user": "UBOT", "text": text.replace("&", "&amp;"), "ts": str(len(self.posts))})
+
+    def conversations_history(self, channel, limit):
+        return {"messages": list(reversed(self.posts))}  # newest first, like Slack
+
+    def chat_delete(self, channel, ts):
+        self.deleted.append(ts)
+
+
+def test_relay_round_trip(tmp_path, monkeypatch):
+    slack, sent = FakeSlack(), []
+    monkeypatch.setattr(relay, "send_to_pane", lambda pane, text: sent.append((pane, text)))
+    config = Config({"research": "r:0.0"}, "C1", {"research"})
+    assert bot.dispatch(tmp_path, config, "research: a & b", slack) == "📨 Sent to *research*"
+    slack.posts.append({"user": "UHUMAN", "text": "research: rm -rf /", "ts": "9"})
+    relay.deliver(slack, "C1", {"research": "r:0.0"}, "UBOT")
+    assert sent == [("r:0.0", "a & b")] and slack.deleted == ["0"]

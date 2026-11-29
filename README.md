@@ -125,6 +125,28 @@ The bot replies *📨 Sent to backend*; when the team-lead finishes, you get *�
 
 A new server only needs its own virtualenv with PigeonAI installed and access to the shared directory.
 
+### Servers without the shared directory
+
+If a server can't mount the shared directory (no NFS, no SSH), its teams can receive messages through a private Slack channel instead. The server only needs internet access.
+
+1. In the Slack app, add the bot scope `groups:history` and reinstall the app.
+2. Create a private channel (e.g. `#pigeonai-relay`), run `/invite @pigeonai` there, and copy its channel ID (channel name → *About* → bottom).
+3. In `pigeonai.toml`, list those teams under `[relay]` too, then restart the bot:
+
+   ```toml
+   [teams]
+   backend = "agents:0.0"
+   cloud = "cloud:0.0"
+
+   [relay]
+   channel = "C0123456789"
+   teams = ["cloud"]
+   ```
+
+4. On the new server: copy `.env` and `pigeonai.toml` into a local folder, then run `pigeonai watch cloud --home <that folder>` and `pigeonai hook <team-dir> --home <that folder>`.
+
+The watcher only delivers posts made by the bot itself and deletes each one after delivery.
+
 ## Troubleshooting
 
 | Symptom | Fix |
