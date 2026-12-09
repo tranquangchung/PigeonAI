@@ -40,7 +40,7 @@ def deliver(folder: Path, pane: str) -> None:
             if text:
                 send_to_pane(pane, text)
         except subprocess.CalledProcessError:
-            print(f"tmux pane {pane} not found; will retry", flush=True)
+            print(f"tmux send-keys to {pane} failed (see error above); will retry", flush=True)
             return
         file.unlink()
         print(f"Sent to {pane}: {text[:80]}", flush=True)
