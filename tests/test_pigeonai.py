@@ -68,3 +68,45 @@ def test_relay_round_trip(tmp_path, monkeypatch):
     slack.posts.append({"user": "UHUMAN", "text": "research: rm -rf /", "ts": "9"})
     relay.deliver(slack, "C1", {"research": "r:0.0"}, "UBOT")
     assert sent == [("r:0.0", "a & b")] and slack.deleted == ["0"]
+
+
+def test_notify_retries_then_queues_and_flushes(tmp_path, monkeypatch):
+    from urllib.error import URLError
+
+    monkeypatch.setattr(notify, "RETRY_DELAYS", (0, 0))
+    outbox = tmp_path / notify.OUTBOX
+    sent, calls = [], []
+
+    def down(text):
+        calls.append(text)
+        raise URLError("proxy down")
+
+    # Proxy down: 3 attempts, nothing raised, message kept in the outbox.
+    assert notify.deliver(down, "a", outbox) == ["a"]
+    assert len(calls) == 3 and outbox.exists()
+
+    # Flaky: fails once then works -> queued "a" and new "b" both sent, outbox cleared.
+    state = {"n": 0}
+
+    def flaky(text):
+        state["n"] += 1
+        if state["n"] == 1:
+            raise URLError("blip")
+        sent.append(text)
+
+    assert notify.deliver(flaky, "b", outbox) == []
+    assert sent == ["a", "b"] and not outbox.exists()
+
+
+def test_notify_does_not_retry_slack_api_errors(tmp_path, monkeypatch):
+    from slack_sdk.errors import SlackApiError
+
+    monkeypatch.setattr(notify, "RETRY_DELAYS", (0, 0))
+    calls = []
+
+    def bad_token(text):
+        calls.append(text)
+        raise SlackApiError("invalid_auth", {"ok": False})
+
+    assert notify.deliver(bad_token, "x", tmp_path / notify.OUTBOX) == ["x"]
+    assert len(calls) == 1

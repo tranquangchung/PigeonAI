@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fix:** `pigeonai notify` (Stop hook) no longer loses messages or prints tracebacks when the network/proxy drops: each send is retried 3 times (2s, 5s backoff; Slack API errors are not retried), unsent messages are queued in `<home>/notify_outbox.jsonl` and delivered in order on the next run, failures print one line to stderr and the hook exits 0. Slack client timeout is now 10s.
+
 ## 1.0.2
 
 - **Fix:** the 1.0.1 package on PyPI was built without the `tmux send-keys` fix; messages starting with `-` are now delivered correctly.
