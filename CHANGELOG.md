@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- PyPI page links to the GitHub repo, issues and changelog; README links to PyPI.
+
 ## 1.0.4
 
 - README: logo uses an absolute PNG URL so it shows on PyPI; the diagram keeps "You on Slack" first on GitHub.

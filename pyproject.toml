@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pigeonai"
-version = "1.0.4"
+version = "1.0.5"
 description = "Send tasks from Slack to Claude Code agent teams running in tmux, and get results back."
 readme = "README.md"
 license = "MIT"
@@ -16,6 +16,12 @@ dependencies = [
     "python-dotenv>=1.0",
     "tomli>=2.0; python_version < '3.11'",
 ]
+
+[project.urls]
+Homepage = "https://github.com/tranquangchung/PigeonAI"
+Source = "https://github.com/tranquangchung/PigeonAI"
+Issues = "https://github.com/tranquangchung/PigeonAI/issues"
+Changelog = "https://github.com/tranquangchung/PigeonAI/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest"]

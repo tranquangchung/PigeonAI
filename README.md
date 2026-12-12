@@ -4,6 +4,11 @@
 
 <h1 align="center">PigeonAI</h1>
 
+<p align="center">
+  <a href="https://pypi.org/project/pigeonai/"><img src="https://img.shields.io/pypi/v/pigeonai" alt="PyPI"></a>
+  <a href="https://github.com/tranquangchung/PigeonAI"><img src="https://img.shields.io/badge/GitHub-PigeonAI-181717?logo=github" alt="GitHub"></a>
+</p>
+
 Send tasks from Slack to [Claude Code](https://claude.com/claude-code) agent teams running in tmux, and get their answers back as Slack DMs.
 
 ```mermaid
