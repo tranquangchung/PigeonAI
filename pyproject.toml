@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pigeonai"
-version = "1.0.2"
+version = "1.0.3"
 description = "Send tasks from Slack to Claude Code agent teams running in tmux, and get results back."
 readme = "README.md"
 license = "MIT"
