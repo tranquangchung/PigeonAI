@@ -1,0 +1,25 @@
+flowchart LR
+    U(["👤 You on Slack"])
+
+    subgraph A["Server A"]
+        B["pigeonai bot"]
+        WA["pigeonai watch backend"]
+        L["backend team-lead<br/>(tmux pane)"]
+    end
+
+    subgraph R["Server B"]
+        WB["pigeonai watch research"]
+        T["research team-lead<br/>(tmux pane)"]
+    end
+
+    N["pigeonai notify<br/>(Stop hook)"]
+
+    U -- "backend: fix the test" --> B
+    U -- "research: summarize" --> B
+    B --> WA
+    B --> WB
+    WA -- "tmux send-keys" --> L
+    WB -- "tmux send-keys" --> T
+    L -. "answer done" .-> N
+    T -. "answer done" .-> N
+    N -. "✅ DM with result" .-> D(["📥 Your Slack DMs"])

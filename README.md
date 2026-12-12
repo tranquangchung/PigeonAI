@@ -11,33 +11,9 @@
 
 Send tasks from Slack to [Claude Code](https://claude.com/claude-code) agent teams running in tmux, and get their answers back as Slack DMs.
 
-```mermaid
-flowchart LR
-    U(["👤 You on Slack"])
+![PigeonAI architecture](https://raw.githubusercontent.com/tranquangchung/PigeonAI/main/docs/architecture.png)
 
-    subgraph A["Server A"]
-        B["pigeonai bot"]
-        WA["pigeonai watch backend"]
-        L["backend team-lead<br/>(tmux pane)"]
-    end
-
-    subgraph R["Server B"]
-        WB["pigeonai watch research"]
-        T["research team-lead<br/>(tmux pane)"]
-    end
-
-    N["pigeonai notify<br/>(Stop hook)"]
-
-    U -- "backend: fix the test" --> B
-    U -- "research: summarize" --> B
-    B --> WA
-    B --> WB
-    WA -- "tmux send-keys" --> L
-    WB -- "tmux send-keys" --> T
-    L -. "answer done" .-> N
-    T -. "answer done" .-> N
-    N -. "✅ DM with result" .-> D(["📥 Your Slack DMs"])
-```
+<sub>Diagram source: [docs/architecture.mmd](docs/architecture.mmd)</sub>
 
 Solid arrows carry commands. Dotted arrows carry results back.
 
