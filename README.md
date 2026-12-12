@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="128" alt="PigeonAI logo">
+  <img src="https://raw.githubusercontent.com/tranquangchung/PigeonAI/main/docs/logo.png" width="128" alt="PigeonAI logo">
 </p>
 
 <h1 align="center">PigeonAI</h1>
@@ -31,7 +31,7 @@ flowchart LR
     WB -- "tmux send-keys" --> T
     L -. "answer done" .-> N
     T -. "answer done" .-> N
-    N -. "✅ DM with result" .-> U
+    N -. "✅ DM with result" .-> D(["📥 Your Slack DMs"])
 ```
 
 Solid arrows carry commands. Dotted arrows carry results back.
