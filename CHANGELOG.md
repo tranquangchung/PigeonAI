@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- README: logo uses an absolute PNG URL so it shows on PyPI; the diagram keeps "You on Slack" first on GitHub.
+
 ## 1.0.3
 
 - **Fix:** `pigeonai notify` (Stop hook) no longer loses messages or prints tracebacks when the network/proxy drops: each send is retried 3 times (2s, 5s backoff; Slack API errors are not retried), unsent messages are queued in `<home>/notify_outbox.jsonl` and delivered in order on the next run, failures print one line to stderr and the hook exits 0. Slack client timeout is now 10s.
