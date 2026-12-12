@@ -13,7 +13,7 @@ Send tasks from Slack to [Claude Code](https://claude.com/claude-code) agent tea
 
 ![PigeonAI architecture](https://raw.githubusercontent.com/tranquangchung/PigeonAI/main/docs/architecture.png)
 
-<sub>Diagram source: [docs/architecture.mmd](docs/architecture.mmd)</sub>
+<sub>Diagram source: [docs/architecture.mmd](https://github.com/tranquangchung/PigeonAI/blob/main/docs/architecture.mmd)</sub>
 
 Solid arrows carry commands. Dotted arrows carry results back.
 
