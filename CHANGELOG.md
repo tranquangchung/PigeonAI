@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `[users]`: let more Slack users command chosen teams; ignored user IDs are logged.
+- `[channels]`: send a team's results to a channel, falling back to DM if Slack refuses. The notify outbox remembers each message's channel and still reads the old format.
+
 ## 1.0.5
 
 - PyPI page links to the GitHub repo, issues and changelog; README links to PyPI.

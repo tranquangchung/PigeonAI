@@ -24,6 +24,15 @@ research = "research:0.0"
 # [relay]
 # channel = "C0123456789"
 # teams = ["research"]
+
+# Optional: more Slack users, each limited to some teams (ALLOWED_USER may use all).
+# [users]
+# "U0123456789" = ["backend"]
+
+# Optional: send a team's results to a channel instead of your DM. The key is
+# the name shown after ✅. Invite the app to the channel first.
+# [channels]
+# backend = "C0123456789"
 """
 
 

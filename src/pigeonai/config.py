@@ -1,6 +1,7 @@
 """Settings live in a PigeonAI home directory: `.env` (secrets) + `pigeonai.toml` (teams)."""
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -35,6 +36,23 @@ class Config:
     teams: dict                                   # team -> tmux pane
     relay_channel: str = ""                       # Slack channel for relay teams
     relay_teams: set = field(default_factory=set)  # teams reached via Slack, not inbox/
+    users: dict = field(default_factory=dict)     # Slack user ID -> teams they may command
+
+
+def load_channels(home: Path) -> dict:
+    """[channels]: name shown after ✅ -> Slack channel ID that gets its results.
+
+    Never raises: the Stop hook must still DM the result if the file is missing or broken.
+    """
+    path = home / CONFIG_FILE
+    if not path.exists():
+        return {}
+    try:
+        channels = tomllib.loads(path.read_text(encoding="utf-8")).get("channels", {})
+        return {name: channel for name, channel in channels.items() if isinstance(channel, str)}
+    except (OSError, ValueError, AttributeError) as exc:
+        print(f"pigeonai notify: không đọc được [channels] trong {path} ({exc}); gửi vào DM", file=sys.stderr)
+        return {}
 
 
 def load_config(home: Path) -> Config:
@@ -51,4 +69,11 @@ def load_config(home: Path) -> Config:
         raise SystemExit(f"[relay] teams must also be listed under [teams] in {path}.")
     if config.relay_teams and not config.relay_channel:
         raise SystemExit(f"[relay] needs a channel ID in {path}.")
+    for user, names in data.get("users", {}).items():
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise SystemExit(f'[users] {user} must be a list of team names, e.g. ["backend"], in {path}.')
+        config.users[user] = {n.lower() for n in names}
+        unknown = config.users[user] - teams.keys()
+        if unknown:
+            raise SystemExit(f"[users] {user}: unknown team(s) {', '.join(sorted(unknown))} in {path}.")
     return config

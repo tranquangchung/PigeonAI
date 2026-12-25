@@ -19,7 +19,7 @@ Solid arrows carry commands. Dotted arrows carry results back.
 
 - The **bot** receives Slack messages and drops each one into `inbox/<team>/` in a directory all servers share.
 - A **watcher** on each server types the messages into the tmux panes of the teams running there.
-- Only one Slack user (`ALLOWED_USER`) can send commands.
+- `ALLOWED_USER` can command every team; other users only the teams listed for them under `[users]`.
 
 ## Install
 
@@ -97,6 +97,18 @@ Optional test: `echo '{"cwd":"/tmp/test","last_assistant_message":"hi"}' | pigeo
 
 DM the bot (or @mention it): `backend: summarize today's progress`.
 The bot replies *📨 Sent to backend*; when the team-lead finishes, you get *✅ backend* with its answer.
+
+### Sharing a team in a channel
+
+```toml
+[users]
+"U0123456789" = ["backend"]     # may command only backend
+
+[channels]
+backend = "C0123456789"         # key = the name shown after ✅
+```
+
+Run `/invite @pigeonai` in the channel, then restart the bot. In the channel, @mention the app: `@pigeonai backend: hi`. Teams not listed under `[channels]` still answer by DM, and so does a team whose channel Slack refuses. Messages from anyone else are ignored and their user ID is printed in the bot log.
 
 ### Adding a team
 
